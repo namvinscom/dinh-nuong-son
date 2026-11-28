@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   SHOP,
-  BANK_INFO,
   PRODUCTS,
   FAQS,
   PRESS_ARTICLES,
@@ -383,6 +382,7 @@ function ProductDetailView({ product: p, products = [], onAddToCart, preview = f
 function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, showTracking }) {
   const [info, setInfo] = useState({ name: '', phone: '', address: '', note: '' })
   const [paymentMethod, setPaymentMethod] = useState('cod')
+  const [transferReported, setTransferReported] = useState(false)
   const [orderDone, setOrderDone] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [orderError, setOrderError] = useState('')
@@ -450,6 +450,12 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
       setOrderError('Vui lòng nhập số điện thoại hợp lệ.')
       return
     }
+    if (staticPages && paymentMethod === 'bank') {
+      setLastOrderDetails({ items, shippingFee, finalTotal, info, method: 'bank' })
+      setOrderDone(true)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     if (staticPages) {
       const message = [
         'Đơn trà Đỉnh Nương Sơn',
@@ -501,10 +507,6 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
   }
 
 
-  const vietQrUrl = `https://img.vietqr.io/image/${BANK_INFO.bankCode}-${BANK_INFO.accountNumber}-compact2.png?amount=${lastOrderDetails?.finalTotal ?? finalTotal}&addInfo=DNS%20${encodeURIComponent(
-    lastOrderDetails?.code || 'DAT HANG'
-  )}&accountName=${encodeURIComponent(BANK_INFO.accountHolder)}`
-
   return (
     <main className="cart-page section">
       <div className="cart-page-header">
@@ -540,8 +542,8 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
         <div className="order-success-screen">
           <div className="order-success-card">
             <span className="success-icon">✓</span>
-            <h2>Đã ghi nhận đơn hàng</h2>
-            <p>Mã đơn <strong>{lastOrderDetails.code}</strong></p>
+            <h2>{lastOrderDetails.method === 'bank' ? 'Thanh toán chuyển khoản' : 'Đã ghi nhận đơn hàng'}</h2>
+            {lastOrderDetails.code && <p>Mã đơn <strong>{lastOrderDetails.code}</strong></p>}
             <p className="success-lead">
               Cảm ơn quý khách <strong>{lastOrderDetails.info.name}</strong> đã tin tưởng lựa chọn chè
               Shan Tuyết Đỉnh Nương Sơn.
@@ -575,13 +577,16 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
               <div className="bank-qr-instruction">
                 <h4>Quét mã QR để chuyển khoản nhanh:</h4>
                 <div className="qr-container">
-                  <img src={vietQrUrl} alt="VietQR Đỉnh Nương Sơn" className="vietqr-img" />
+                  <img src={import.meta.env.BASE_URL + 'payment-qr.png'} alt="Mã QR chuyển khoản của cửa hàng" className="vietqr-img" />
                 </div>
                 <div className="bank-text-details">
-                  <p>Ngân hàng: <b>{BANK_INFO.bankName}</b></p>
-                  <p>Số tài khoản: <b>{BANK_INFO.accountNumber}</b></p>
-                  <p>Chủ tài khoản: <b>{BANK_INFO.accountHolder}</b></p>
-                  <p>Nội dung CK: <b>DNS {lastOrderDetails.code}</b></p>
+                  <p>Số tiền chuyển khoản <strong>{fmt(lastOrderDetails.finalTotal)}</strong></p>
+                  <p>Nội dung chuyển khoản <strong>DNS {lastOrderDetails.code || lastOrderDetails.info.phone}</strong></p>
+                  <button type="button" className="btn btn-primary-lg" disabled={transferReported} onClick={() => {
+                    setTransferReported(true)
+                    if (staticPages) onClear()
+                  }}>{transferReported ? 'Bạn đã xác nhận chuyển khoản' : 'Tôi đã chuyển khoản thành công'}</button>
+                  {transferReported && <p role="status">{staticPages ? 'Xác nhận này chỉ hiển thị trên thiết bị của bạn. Vui lòng liên hệ cửa hàng để gửi thông tin giao hàng và đối soát giao dịch.' : 'Vui lòng giữ lại biên lai để cửa hàng đối soát giao dịch.'}</p>}
                 </div>
               </div>
             )}
@@ -597,10 +602,10 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
             )}
 
             <div className="success-actions">
-              <a className="btn btn-primary-lg" href={cartTrackingHash} onClick={() => {
+              {!staticPages && <a className="btn btn-primary-lg" href={cartTrackingHash} onClick={() => {
                 if (window.location.hash === cartTrackingHash) document.getElementById('cart-tracking')?.scrollIntoView()
-              }}>Theo dõi đơn hàng</a>
-              <a
+              }}>Theo dõi đơn hàng</a>}
+              {!staticPages && <a
                 href={`https://zalo.me/${SHOP.zalo}?text=${encodeURIComponent(
                   `Tôi vừa đặt đơn hàng tại website. Mã đơn hàng là ${lastOrderDetails.code}. Nhờ shop kiểm tra đơn giúp tôi!`
                 )}`}
@@ -609,15 +614,16 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                 className="btn btn-zalo-lg"
               >
                 Nhắn Zalo kèm mã đơn
-              </a>
+              </a>}
               <button
                 className="btn btn-outline"
                 onClick={() => {
+                  setTransferReported(false)
                   setOrderDone(false)
                   onBackToShop()
                 }}
               >
-                Về trang chủ mua sắm
+                Tiếp tục mua hàng
               </button>
             </div>
           </div>
@@ -814,7 +820,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                       />
                       <span>
                         <strong>Chuyển khoản ngân hàng (Quét mã QR)</strong>
-                        <small>{staticPages ? 'Cửa hàng gửi mã QR sau khi xác nhận đơn qua SMS' : 'Mã VietQR tự động điền sẵn số tiền qua app ngân hàng'}</small>
+                        <small>Xác nhận để xem mã QR và số tiền cần chuyển</small>
                       </span>
                     </label>
 
@@ -852,7 +858,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                     disabled={!canPlaceOrder}
                     onClick={handleCompleteOrder}
                   >
-                    {staticPages ? 'Gửi đơn qua SMS để nhận mã QR' : 'Đặt hàng và nhận mã QR'} ({fmt(finalTotal)})
+                    Xác nhận và xem mã QR ({fmt(finalTotal)})
                   </button>
                 )}
 
@@ -866,7 +872,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                   </button>
                 )}
 
-                {staticPages && <small>{paymentMethod === 'zalo' ? 'Dán đơn vào cuộc trò chuyện và bấm gửi để cửa hàng xác nhận.' : 'Bấm gửi trong ứng dụng SMS để cửa hàng nhận đơn. Nếu máy chưa có ứng dụng SMS, bạn có thể chọn Zalo.'}</small>}
+                {staticPages && paymentMethod !== 'bank' && <small>{paymentMethod === 'zalo' ? 'Dán đơn vào cuộc trò chuyện và bấm gửi để cửa hàng xác nhận.' : 'Bấm gửi trong ứng dụng SMS để cửa hàng nhận đơn. Nếu máy chưa có ứng dụng SMS, bạn có thể chọn Zalo.'}</small>}
                 {submitting && <p role="status">Đang lưu đơn hàng…</p>}
                 {orderError && <p className="checkout-error" role="alert">{orderError}</p>}
                 {!isValid && (
