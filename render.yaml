@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dinh-nuong-son
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/start.js
+    healthCheckPath: /healthz
+    disk:
+      name: shop-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: DNS_STORE_DIR
+        value: /var/data
+      - key: DNS_TRUST_PROXY
+        value: "1"

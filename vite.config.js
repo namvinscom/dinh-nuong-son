@@ -1,8 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { shopApi } from './server/api.js'
 
-// base './' giúp chạy được cả trên GitHub Pages (/repo/) lẫn tên miền riêng sau này
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), shopApi()],
   base: './',
+  server: {
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local-store/**'] },
+    watch: { ignored: ['**/.local-store/**'] },
+  },
 })

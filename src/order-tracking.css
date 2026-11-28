@@ -1,0 +1,82 @@
+.cart-tracking {
+  margin-bottom: clamp(18px, 3vw, 30px);
+  padding: clamp(16px, 2.7vw, 28px);
+  border: 1px solid #cad7c8;
+  border-radius: 14px;
+  background: #edf2e7;
+}
+.cart-tracking-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.cart-tracking-heading h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.2; }
+.cart-tracking-heading p, .cart-tracking-help, .cart-tracking-empty {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .86rem;
+}
+.cart-tracking-heading .btn { min-height: 42px; padding: 8px 14px; border-color: #aabda8; }
+.cart-tracking-body {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #cad7c8;
+}
+.cart-tracking-search { max-width: 570px; }
+.cart-tracking-search label { display: block; margin-bottom: 6px; font-size: .86rem; font-weight: 700; }
+.cart-tracking-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.cart-tracking-fields input {
+  flex: 1 1 215px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #bfcbbb;
+  border-radius: 7px;
+  background: #fffefa;
+  color: var(--ink);
+}
+.cart-tracking-fields .btn { flex: 0 1 auto; }
+.cart-tracking-search .checkout-error { margin-top: 8px; }
+.cart-tracking-output { scroll-margin-block: 76px 20px; }
+.cart-tracking-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cart-tracking-results {
+  max-width: 570px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+}
+.cart-tracking-results h3 { font-size: 1.18rem; }
+.cart-tracking-results ul { margin: 5px 0 0; padding: 0; list-style: none; }
+.cart-tracking-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 0;
+  font-size: .84rem;
+}
+.cart-tracking-results li + li { border-top: 1px solid var(--line); }
+.cart-tracking-status {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e6eee2;
+  color: #244936;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.cart-tracking-status[data-status="cancelled"] { background: #f0e1dc; color: #793b2c; }
+.cart-tracking-empty, .cart-tracking-help { margin-top: 10px; }
+.cart-tracking-help a { color: var(--forest); font-weight: 700; text-underline-offset: 3px; }
