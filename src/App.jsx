@@ -12,6 +12,8 @@ import { cartLineId, normalizeCouponCode, normalizeOrderPhone, productGallery, S
 import { shopRequest } from './shopApi'
 import OrderTracking from './OrderTracking.jsx'
 
+const staticPages = import.meta.env.MODE === 'pages'
+
 /* ══════════════════════════════════════════════
    ANALYTICS TRACKER HELPER
 ══════════════════════════════════════════════ */
@@ -378,6 +380,43 @@ function ProductDetailView({ product: p, products = [], onAddToCart, preview = f
   )
 }
 
+function StaticCheckout({ items, total, shippingFee }) {
+  const [copyStatus, setCopyStatus] = useState('')
+  const message = [
+    'Chào Đỉnh Nương Sơn, mình muốn đặt trà:',
+    ...items.map(({ name, unit, qty }) => `• ${name} · ${unit} × ${qty}`),
+    `Tổng dự kiến: ${fmt(total + shippingFee)}`,
+    'Nhờ cửa hàng xác nhận đơn giúp mình.',
+  ].join('\n')
+
+  async function copyOrder() {
+    try {
+      await navigator.clipboard.writeText(message)
+      setCopyStatus('Đã sao chép. Bạn có thể dán vào tin nhắn Zalo.')
+    } catch {
+      setCopyStatus('Bạn có thể mở Zalo và nhắn các món trà đã chọn cho cửa hàng.')
+    }
+  }
+
+  return (
+    <section className="checkout-card static-checkout" aria-labelledby="static-checkout-title">
+      <h2 id="static-checkout-title">Đặt trà qua Zalo</h2>
+      <div className="checkout-summary">
+        <div className="summary-row"><span>Tiền trà</span><strong>{fmt(total)}</strong></div>
+        <div className="summary-row"><span>Phí giao dự kiến</span><strong>{shippingFee ? fmt(shippingFee) : 'Miễn phí'}</strong></div>
+        <div className="summary-total"><span>Tổng dự kiến</span><strong>{fmt(total + shippingFee)}</strong></div>
+      </div>
+      <p>Cửa hàng sẽ xác nhận đơn, phí giao và cách thanh toán qua Zalo hoặc điện thoại.</p>
+      <div className="static-checkout-actions">
+        <a className="btn" href={zaloUrl + '?text=' + encodeURIComponent(message)} target="_blank" rel="noreferrer">Mở Zalo để đặt trà</a>
+        <button className="btn btn-outline" type="button" onClick={copyOrder}>Sao chép giỏ hàng</button>
+        <a className="btn btn-outline" href={`tel:${SHOP.phone}`}>Gọi cửa hàng</a>
+      </div>
+      {copyStatus && <p role="status">{copyStatus}</p>}
+    </section>
+  )
+}
+
 function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, showTracking }) {
   const [info, setInfo] = useState({ name: '', phone: '', address: '', note: '' })
   const [paymentMethod, setPaymentMethod] = useState('cod')
@@ -497,7 +536,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
         </p>
       </div>
 
-      <section className="cart-tracking" id="cart-tracking" aria-labelledby="cart-tracking-title">
+      {!staticPages && <section className="cart-tracking" id="cart-tracking" aria-labelledby="cart-tracking-title">
         <div className="cart-tracking-heading">
           <div>
             <h2 id="cart-tracking-title">Tra cứu đơn đã đặt</h2>
@@ -511,7 +550,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
         <div id="cart-tracking-content" hidden={!showTracking}>
           {showTracking && <OrderTracking />}
         </div>
-      </section>
+      </section>}
 
       {orderDone && lastOrderDetails ? (
         <div className="order-success-screen">
@@ -676,7 +715,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
 
           {/* Right Column: Checkout Details Form with 3 Methods */}
           <div className="cart-checkout-section">
-            <div className="checkout-card">
+            {staticPages ? <StaticCheckout items={items} total={total} shippingFee={shippingFee} /> : <div className="checkout-card">
               <h2>Giao hàng & thanh toán</h2>
 
               <form className="checkout-coupon" onSubmit={applyCoupon}>
@@ -851,7 +890,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                   </small>
                 )}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       )}
@@ -943,7 +982,7 @@ function FAQSection() {
                 </button>
                 {isOpen && (
                   <div className="faq-pro-answer">
-                    <p>{item.a}</p>
+                    <p>{staticPages && item.aPages ? item.aPages : item.a}</p>
                   </div>
                 )}
               </div>
@@ -1020,8 +1059,8 @@ function FullPageContactView({ onBackToHome }) {
         </div>
 
         {/* Form gửi yêu cầu tư vấn */}
-        <div className="contact-split-section">
-          <div className="contact-form-box">
+        <div className={staticPages ? 'contact-split-section contact-direct' : 'contact-split-section'}>
+          {!staticPages && <div className="contact-form-box">
             <h3>Đăng ký nhận cuộc gọi tư vấn miễn phí</h3>
             <p>
               Nếu bạn muốn nhân viên Đỉnh Nương Sơn chủ động gọi lại tư vấn chi tiết về Lục Trà hay
@@ -1089,7 +1128,7 @@ function FullPageContactView({ onBackToHome }) {
                 </button>
               </form>
             )}
-          </div>
+          </div>}
 
           <div className="contact-guide-box">
             <h3>Địa Chỉ Nương Chè & Xưởng Sao</h3>
@@ -1240,7 +1279,7 @@ function Footer({ products }) {
         </div>
         <div className="footer-bottom">
           <small>© {currentYear} {SHOP.name}</small>
-          <small>Giao hàng toàn quốc · COD đồng kiểm · VietQR</small>
+          <small>{staticPages ? 'Giao hàng toàn quốc · Đặt trà qua Zalo' : 'Giao hàng toàn quốc · COD đồng kiểm · VietQR'}</small>
         </div>
       </div>
     </footer>
@@ -1251,8 +1290,8 @@ export default function App() {
   const { cart, add, set, clear } = useCart()
   const { toasts, push: pushToast } = useToast()
   const [hash, setHash] = useState(() => window.location.hash)
-  const [catalog, setCatalog] = useState(null)
-  const previewId = new URLSearchParams(window.location.search).get('preview')
+  const [catalog, setCatalog] = useState(staticPages ? { products: PRODUCTS, error: '' } : null)
+  const previewId = staticPages ? null : new URLSearchParams(window.location.search).get('preview')
   const loadingCatalog = !catalog
   const products = catalog?.products || PRODUCTS
   const count = products.reduce((sum, item) => sum + item.variants.reduce(
@@ -1261,11 +1300,13 @@ export default function App() {
   const product = previewId ? catalog?.products?.[0] : products.find(({ id }) => hash === '#san-pham/' + id)
   const productId = product?.id
   const unavailableProduct = !loadingCatalog && !product && hash.startsWith('#san-pham/')
-  const showTracking = hash === cartTrackingHash || /^#theo-doi-don(?:\/DNS-[0-9A-F]{12})?$/i.test(hash)
-  const isCart = hash === '#gio-hang' || showTracking
+  const trackingPath = hash === cartTrackingHash || /^#theo-doi-don(?:\/DNS-[0-9A-F]{12})?$/i.test(hash)
+  const showTracking = !staticPages && trackingPath
+  const isCart = hash === '#gio-hang' || trackingPath
   const isContact = hash === '#lien-he'
 
   useEffect(() => {
+    if (staticPages) return
     let active = true
     let request
     const load = () => {

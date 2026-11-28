@@ -18,6 +18,10 @@ Chạy `npm run build` rồi `npm run preview` để kiểm tra bản đã build
 
 Trang tĩnh chỉ hiển thị danh mục mặc định. Để dùng quản trị và nhận đơn trên mạng cần lưu trữ chạy Node.js, HTTPS và nơi lưu SQLite lâu dài.
 
+## Bản khách hàng trên GitHub Pages
+
+Chạy `npm run build:pages` và đưa nội dung `dist-pages` cùng tệp trống `.nojekyll` lên nhánh `gh-pages`. Bản này cho khách xem sản phẩm, chọn trà trong giỏ và đặt qua Zalo hoặc hotline.
+
 ## Chạy bản chính thức trên Render
 
 Kiểm tra bản chính thức trên máy bằng `npm run build` rồi `npm start`. Cửa hàng và `/admin` dùng chung địa chỉ `http://127.0.0.1:8080`.

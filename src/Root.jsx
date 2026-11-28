@@ -1,15 +1,16 @@
 import { lazy, Suspense } from 'react'
 import App from './App.jsx'
 
-const Admin = lazy(() => import('./Admin.jsx'))
-const TeaStory = lazy(() => import('./TeaStory.jsx'))
-const adminPath = window.location.pathname === '/admin'
-const storyPath = /^\/trai-nghiem\/?$/.test(window.location.pathname)
+const Admin = import.meta.env.MODE === 'pages' ? null : lazy(() => import('./Admin.jsx'))
+const TeaStory = import.meta.env.MODE === 'pages' ? null : lazy(() => import('./TeaStory.jsx'))
 
 export default function Root() {
+  if (import.meta.env.MODE === 'pages') return <App />
+  const Page = window.location.pathname === '/admin' ? Admin
+    : /^\/trai-nghiem\/?$/.test(window.location.pathname) ? TeaStory : App
   return (
     <Suspense fallback={<main className="section" role="status">Đang tải…</main>}>
-      {adminPath ? <Admin /> : storyPath ? <TeaStory /> : <App />}
+      <Page />
     </Suspense>
   )
 }

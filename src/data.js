@@ -153,6 +153,7 @@ export const FAQS = [
     category: 'Thanh Toán & Đặt Hàng',
     q: 'Shop hỗ trợ những hình thức thanh toán và đặt hàng nào?',
     a: 'Đỉnh Nương Sơn hỗ trợ 3 hình thức tiện lợi: 1. Thanh toán tiền mặt khi nhận hàng (Ship COD đồng kiểm); 2. Thanh toán chuyển khoản ngân hàng qua mã VietQR tự động điền sẵn số tiền của MB Bank; 3. Đặt hàng và tư vấn trực tiếp 1-1 qua Zalo số 0961.805.129.',
+    aPages: 'Bạn có thể chọn trà trong giỏ rồi nhắn Zalo hoặc gọi 0961.805.129. Cửa hàng sẽ xác nhận đơn cùng hình thức giao hàng và thanh toán.',
   },
   {
     category: 'Thưởng Thức & Bảo Quản',

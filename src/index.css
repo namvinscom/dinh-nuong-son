@@ -299,6 +299,8 @@ small { font-size: .82rem; }
 .btn-outline-clear { color: var(--red); }
 
 .checkout-summary, .order-summary-box { background: #f1ebdf; padding: 15px; border-radius: 3px; font-size: .88rem; }
+.static-checkout > p { margin-top: 13px; color: var(--muted); font-size: .88rem; }
+.static-checkout-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
 .checkout-coupon { display: grid; gap: 7px; margin-bottom: 14px; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: #edf2e8; }
 .checkout-coupon label { font-size: .85rem; font-weight: 800; }
 .checkout-coupon-fields { display: flex; gap: 7px; }
@@ -370,6 +372,7 @@ small { font-size: .82rem; }
 .channel-icon-wrap { color: var(--forest); font-size: 1.2rem; font-weight: 800; }
 .channel-card .btn { margin-top: auto; }
 .contact-split-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; margin-top: 28px; }
+.contact-split-section.contact-direct { grid-template-columns: minmax(0, 1fr); }
 .guide-location-lead, .guide-cta-call, .form-success-box { margin-top: 15px; }
 .guide-cta-call { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
