@@ -380,60 +380,6 @@ function ProductDetailView({ product: p, products = [], onAddToCart, preview = f
   )
 }
 
-function StaticCheckout({ items, total, shippingFee }) {
-  const [paymentMethod, setPaymentMethod] = useState('cod')
-  const [copyStatus, setCopyStatus] = useState('')
-  const paymentLabel = paymentMethod === 'cod' ? 'Thanh toán khi nhận hàng (COD)' : 'Chuyển khoản ngân hàng'
-  const message = [
-    'Chào Đỉnh Nương Sơn, mình muốn đặt trà:',
-    ...items.map(({ name, unit, qty }) => `• ${name} · ${unit} × ${qty}`),
-    `Tổng dự kiến: ${fmt(total + shippingFee)}`,
-    `Hình thức thanh toán mong muốn: ${paymentLabel}`,
-    'Nhờ cửa hàng xác nhận đơn giúp mình.',
-  ].join('\n')
-
-  async function copyOrder() {
-    try {
-      await navigator.clipboard.writeText(message)
-      setCopyStatus('Đã sao chép. Bạn có thể dán vào tin nhắn Zalo hoặc Facebook.')
-    } catch {
-      setCopyStatus('Bạn có thể nhắn các món trà đã chọn cho cửa hàng.')
-    }
-  }
-
-  return (
-    <section className="checkout-card static-checkout" aria-labelledby="static-checkout-title">
-      <h2 id="static-checkout-title">Giao hàng & thanh toán</h2>
-      <div className="checkout-summary">
-        <div className="summary-row"><span>Tiền trà</span><strong>{fmt(total)}</strong></div>
-        <div className="summary-row"><span>Phí giao dự kiến</span><strong>{shippingFee ? fmt(shippingFee) : 'Miễn phí'}</strong></div>
-        <div className="summary-total"><span>Tổng dự kiến</span><strong>{fmt(total + shippingFee)}</strong></div>
-      </div>
-      <fieldset className="static-payment">
-        <legend>Cách thanh toán</legend>
-        <div className="payment-options-grid">
-          {[['cod', 'Thanh toán khi nhận hàng (COD)'], ['bank', 'Chuyển khoản ngân hàng']].map(([value, label]) => (
-            <label className={`payment-option-card ${paymentMethod === value ? 'active' : ''}`} key={value}>
-              <input type="radio" name="static-payment" value={value} checked={paymentMethod === value}
-                onChange={() => { setPaymentMethod(value); setCopyStatus('') }} />
-              <strong>{label}</strong>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <p>Gửi giỏ hàng qua Zalo hoặc Facebook, hoặc gọi để cửa hàng xác nhận đơn và phí giao.
-        {paymentMethod === 'bank' && ' Cửa hàng sẽ gửi thông tin chuyển khoản sau khi xác nhận.'}</p>
-      <div className="static-checkout-actions">
-        <a className="btn" href={zaloUrl + '?text=' + encodeURIComponent(message)} target="_blank" rel="noreferrer">Mở Zalo để đặt trà</a>
-        <a className="btn btn-outline" href={SHOP.facebook} target="_blank" rel="noreferrer">Mở Facebook cửa hàng</a>
-        <button className="btn btn-outline" type="button" onClick={copyOrder}>Sao chép giỏ hàng</button>
-        <a className="btn btn-outline" href={`tel:${SHOP.phone}`}>Gọi cửa hàng</a>
-      </div>
-      {copyStatus && <p role="status">{copyStatus}</p>}
-    </section>
-  )
-}
-
 function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, showTracking }) {
   const [info, setInfo] = useState({ name: '', phone: '', address: '', note: '' })
   const [paymentMethod, setPaymentMethod] = useState('cod')
@@ -502,6 +448,27 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
     if (!canPlaceOrder) return
     if (!normalizeOrderPhone(info.phone)) {
       setOrderError('Vui lòng nhập số điện thoại hợp lệ.')
+      return
+    }
+    if (staticPages) {
+      const message = [
+        'Đơn trà Đỉnh Nương Sơn',
+        ...items.map(item => item.name + ' · ' + item.unit + ' × ' + item.qty),
+        'Tổng dự kiến: ' + fmt(finalTotal),
+        'Hình thức: ' + ({ cod: 'Ship COD', bank: 'Chuyển khoản QR', zalo: 'Tư vấn qua Zalo' })[paymentMethod],
+        info.name.trim(), info.phone.trim(), info.address.trim(), info.note.trim(),
+      ].filter(Boolean).join('\n')
+      setOrderError('')
+      if (paymentMethod === 'zalo') {
+        try {
+          await navigator.clipboard.writeText(message)
+          window.location.assign(zaloUrl)
+        } catch {
+          setOrderError('Hãy cho phép sao chép để dán đơn vào Zalo hoặc chọn gửi qua SMS.')
+        }
+      } else {
+        window.location.assign('sms:' + SHOP.phone + '?body=' + encodeURIComponent(message))
+      }
       return
     }
     const orderInput = {
@@ -732,10 +699,10 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
 
           {/* Right Column: Checkout Details Form with 3 Methods */}
           <div className="cart-checkout-section">
-            {staticPages ? <StaticCheckout items={items} total={total} shippingFee={shippingFee} /> : <div className="checkout-card">
+            <div className="checkout-card">
               <h2>Giao hàng & thanh toán</h2>
 
-              <form className="checkout-coupon" onSubmit={applyCoupon}>
+              {!staticPages && <form className="checkout-coupon" onSubmit={applyCoupon}>
                 <label htmlFor="checkout-coupon">Mã ưu đãi</label>
                 <div className="checkout-coupon-fields">
                   <input id="checkout-coupon" value={couponInput} onChange={(event) => changeCoupon(event.target.value)}
@@ -751,7 +718,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                 {couponError ? <p className="checkout-error" role="alert">{couponError}</p> :
                   appliedCoupon ? <p className="checkout-coupon-success" role="status">Đã áp dụng {appliedCoupon.code}.</p> :
                   couponCode && !couponBusy && <p className="form-warn">{couponQuote ? 'Giỏ hàng đã thay đổi. Áp dụng lại mã để tiếp tục.' : 'Áp dụng mã hoặc chọn Bỏ mã để đặt hàng.'}</p>}
-              </form>
+              </form>}
 
               <div className="checkout-summary">
                 <div className="summary-row">
@@ -847,7 +814,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                       />
                       <span>
                         <strong>Chuyển khoản ngân hàng (Quét mã QR)</strong>
-                        <small>Mã VietQR tự động điền sẵn số tiền qua app ngân hàng</small>
+                        <small>{staticPages ? 'Cửa hàng gửi mã QR sau khi xác nhận đơn qua SMS' : 'Mã VietQR tự động điền sẵn số tiền qua app ngân hàng'}</small>
                       </span>
                     </label>
 
@@ -875,7 +842,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                     disabled={!canPlaceOrder}
                     onClick={handleCompleteOrder}
                   >
-                    Xác nhận đặt hàng Ship COD ({fmt(finalTotal)})
+                    {staticPages ? 'Gửi đơn COD qua SMS' : 'Xác nhận đặt hàng Ship COD'} ({fmt(finalTotal)})
                   </button>
                 )}
 
@@ -885,7 +852,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                     disabled={!canPlaceOrder}
                     onClick={handleCompleteOrder}
                   >
-                    Đặt hàng và nhận mã QR ({fmt(finalTotal)})
+                    {staticPages ? 'Gửi đơn qua SMS để nhận mã QR' : 'Đặt hàng và nhận mã QR'} ({fmt(finalTotal)})
                   </button>
                 )}
 
@@ -895,10 +862,11 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                     disabled={!canPlaceOrder}
                     onClick={handleCompleteOrder}
                   >
-                    Lưu đơn để liên hệ qua Zalo ({fmt(finalTotal)})
+                    {staticPages ? 'Sao chép đơn và mở Zalo' : 'Lưu đơn để liên hệ qua Zalo'} ({fmt(finalTotal)})
                   </button>
                 )}
 
+                {staticPages && <small>{paymentMethod === 'zalo' ? 'Dán đơn vào cuộc trò chuyện và bấm gửi để cửa hàng xác nhận.' : 'Bấm gửi trong ứng dụng SMS để cửa hàng nhận đơn. Nếu máy chưa có ứng dụng SMS, bạn có thể chọn Zalo.'}</small>}
                 {submitting && <p role="status">Đang lưu đơn hàng…</p>}
                 {orderError && <p className="checkout-error" role="alert">{orderError}</p>}
                 {!isValid && (
@@ -907,7 +875,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                   </small>
                 )}
               </div>
-            </div>}
+            </div>
           </div>
         </div>
       )}
