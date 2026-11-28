@@ -301,6 +301,10 @@ small { font-size: .82rem; }
 .checkout-summary, .order-summary-box { background: #f1ebdf; padding: 15px; border-radius: 3px; font-size: .88rem; }
 .static-checkout > p { margin-top: 13px; color: var(--muted); font-size: .88rem; }
 .static-checkout-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.static-payment { margin-top: 16px; }
+.static-payment legend { margin-bottom: 8px; font-size: .88rem; font-weight: 800; }
+.static-payment .payment-option-card { align-items: center; }
+.static-payment .payment-option-card input { margin-top: 0; }
 .checkout-coupon { display: grid; gap: 7px; margin-bottom: 14px; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: #edf2e8; }
 .checkout-coupon label { font-size: .85rem; font-weight: 800; }
 .checkout-coupon-fields { display: flex; gap: 7px; }

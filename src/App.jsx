@@ -381,34 +381,51 @@ function ProductDetailView({ product: p, products = [], onAddToCart, preview = f
 }
 
 function StaticCheckout({ items, total, shippingFee }) {
+  const [paymentMethod, setPaymentMethod] = useState('cod')
   const [copyStatus, setCopyStatus] = useState('')
+  const paymentLabel = paymentMethod === 'cod' ? 'Thanh toán khi nhận hàng (COD)' : 'Chuyển khoản ngân hàng'
   const message = [
     'Chào Đỉnh Nương Sơn, mình muốn đặt trà:',
     ...items.map(({ name, unit, qty }) => `• ${name} · ${unit} × ${qty}`),
     `Tổng dự kiến: ${fmt(total + shippingFee)}`,
+    `Hình thức thanh toán mong muốn: ${paymentLabel}`,
     'Nhờ cửa hàng xác nhận đơn giúp mình.',
   ].join('\n')
 
   async function copyOrder() {
     try {
       await navigator.clipboard.writeText(message)
-      setCopyStatus('Đã sao chép. Bạn có thể dán vào tin nhắn Zalo.')
+      setCopyStatus('Đã sao chép. Bạn có thể dán vào tin nhắn Zalo hoặc Facebook.')
     } catch {
-      setCopyStatus('Bạn có thể mở Zalo và nhắn các món trà đã chọn cho cửa hàng.')
+      setCopyStatus('Bạn có thể nhắn các món trà đã chọn cho cửa hàng.')
     }
   }
 
   return (
     <section className="checkout-card static-checkout" aria-labelledby="static-checkout-title">
-      <h2 id="static-checkout-title">Đặt trà qua Zalo</h2>
+      <h2 id="static-checkout-title">Giao hàng & thanh toán</h2>
       <div className="checkout-summary">
         <div className="summary-row"><span>Tiền trà</span><strong>{fmt(total)}</strong></div>
         <div className="summary-row"><span>Phí giao dự kiến</span><strong>{shippingFee ? fmt(shippingFee) : 'Miễn phí'}</strong></div>
         <div className="summary-total"><span>Tổng dự kiến</span><strong>{fmt(total + shippingFee)}</strong></div>
       </div>
-      <p>Cửa hàng sẽ xác nhận đơn, phí giao và cách thanh toán qua Zalo hoặc điện thoại.</p>
+      <fieldset className="static-payment">
+        <legend>Cách thanh toán</legend>
+        <div className="payment-options-grid">
+          {[['cod', 'Thanh toán khi nhận hàng (COD)'], ['bank', 'Chuyển khoản ngân hàng']].map(([value, label]) => (
+            <label className={`payment-option-card ${paymentMethod === value ? 'active' : ''}`} key={value}>
+              <input type="radio" name="static-payment" value={value} checked={paymentMethod === value}
+                onChange={() => { setPaymentMethod(value); setCopyStatus('') }} />
+              <strong>{label}</strong>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p>Gửi giỏ hàng qua Zalo hoặc Facebook, hoặc gọi để cửa hàng xác nhận đơn và phí giao.
+        {paymentMethod === 'bank' && ' Cửa hàng sẽ gửi thông tin chuyển khoản sau khi xác nhận.'}</p>
       <div className="static-checkout-actions">
         <a className="btn" href={zaloUrl + '?text=' + encodeURIComponent(message)} target="_blank" rel="noreferrer">Mở Zalo để đặt trà</a>
+        <a className="btn btn-outline" href={SHOP.facebook} target="_blank" rel="noreferrer">Mở Facebook cửa hàng</a>
         <button className="btn btn-outline" type="button" onClick={copyOrder}>Sao chép giỏ hàng</button>
         <a className="btn btn-outline" href={`tel:${SHOP.phone}`}>Gọi cửa hàng</a>
       </div>
@@ -1279,7 +1296,7 @@ function Footer({ products }) {
         </div>
         <div className="footer-bottom">
           <small>© {currentYear} {SHOP.name}</small>
-          <small>{staticPages ? 'Giao hàng toàn quốc · Đặt trà qua Zalo' : 'Giao hàng toàn quốc · COD đồng kiểm · VietQR'}</small>
+          <small>{staticPages ? 'Giao hàng toàn quốc · COD và chuyển khoản' : 'Giao hàng toàn quốc · COD đồng kiểm · VietQR'}</small>
         </div>
       </div>
     </footer>
