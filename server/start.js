@@ -47,7 +47,7 @@ const { handleRequest, close } = createShopHandler({
   clientAddress,
 })
 
-const pages = new Set(['/', '/admin', '/trai-nghiem'])
+const pages = new Set(['/', '/trai-nghiem'])
 const types = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -79,7 +79,7 @@ async function serveStatic(request, response, url) {
     return response.end()
   }
   if (pages.has(url.pathname)) {
-    const privatePage = url.pathname === '/admin' || url.searchParams.has('preview')
+    const privatePage = url.searchParams.has('preview')
     const headers = {
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Length': index.length,

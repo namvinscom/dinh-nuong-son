@@ -35,7 +35,7 @@ function decode(row) {
   return row ? JSON.parse(row) : null
 }
 
-const legacyImages = new Set(PRODUCTS.map((product) => product.image))
+const legacyImages = new Set(['./images/product-luc-tra.jpg', './images/product-hong-tra.jpg', ...PRODUCTS.flatMap((product) => [product.image, ...product.gallery.map(({ src }) => src)])])
 const sessionDuration = 12 * 60 * 60
 
 function indexOrderPhones(db) {
@@ -75,6 +75,15 @@ export function openStore(directory) {
   for (const product of PRODUCTS) {
     const serialized = JSON.stringify(product)
     seed.run(product.id, serialized, serialized)
+    const oldImage = product.id === 'luc-tra-co-thu' ? './images/product-luc-tra.jpg' : './images/product-hong-tra.jpg'
+    for (const column of ['draft', 'published']) {
+      const row = db.prepare('SELECT ' + column + ' AS value FROM products WHERE id = ?').get(product.id)
+      const existing = JSON.parse(row.value)
+      if (existing?.image !== oldImage) continue
+      existing.image = product.image
+      existing.gallery = [...product.gallery, ...(existing.gallery || []).filter((photo) => photo.src !== oldImage)]
+      db.prepare('UPDATE products SET ' + column + ' = ? WHERE id = ? AND ' + column + ' = ?').run(JSON.stringify(existing), product.id, row.value)
+    }
   }
 
   const setupFile = join(directory, 'setup-code.txt')
@@ -241,7 +250,11 @@ export function openStore(directory) {
     const { items, total, shippingFee, discount, finalTotal } = priceCart(quantityById, couponCode)
     requireValue(body.expectedTotal === finalTotal, 'Tổng tiền đã thay đổi. Vui lòng cập nhật mã ưu đãi hoặc tải lại giỏ hàng.', 409)
 
-    const code = 'DNS-' + randomBytes(6).toString('hex').toUpperCase()
+    const { value: sequence } = db.prepare(
+      "INSERT INTO settings(name,value) VALUES ('order_sequence','1') " +
+      "ON CONFLICT(name) DO UPDATE SET value = CAST(value AS INTEGER) + 1 RETURNING value"
+    ).get()
+    const code = 'T' + sequence.padStart(3, '0')
     const order = { code, createdAt: new Date().toISOString(), status: 'new', method, info, items, total, shippingFee, finalTotal,
       ...(couponCode ? { couponCode, discount } : {}) }
     insertOrder.run(code, requestId, signature, JSON.stringify(order), digest(phone))

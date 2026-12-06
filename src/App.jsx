@@ -80,7 +80,10 @@ const useToast = () => {
 }
 
 const currentYear = new Date().getFullYear()
-const zaloUrl = `https://zalo.me/${SHOP.zalo}`
+const contacts = [
+  { number: SHOP.phone, label: SHOP.hotlineDisplay },
+  { number: '0981046682', label: '0981.04.6682' },
+]
 const cartTrackingHash = '#gio-hang/tra-cuu'
 const navigation = [
   ['#san-pham', 'Bộ sưu tập'],
@@ -200,14 +203,7 @@ function QuickContact() {
           <path fill="currentColor" d="M14 22v-9h3l.5-3.5H14V7.3c0-1 .3-1.7 1.8-1.7h1.9V2.4a24 24 0 0 0-2.8-.2c-2.8 0-4.7 1.7-4.7 4.8v2.5H7V13h3.2v9z" />
         </svg>
       </a>
-      <a className="quick-contact-zalo" href={zaloUrl} target="_blank" rel="noreferrer" aria-label="Nhắn Zalo Đỉnh Nương Sơn" title="Zalo" onClick={() => trackEvent('fab_zalo_click')}>
-        <span aria-hidden="true">Zalo</span>
-      </a>
-      <a className="quick-contact-phone" href={`tel:${SHOP.phone}`} aria-label={`Gọi ${SHOP.hotlineDisplay}`} title={`Gọi ${SHOP.hotlineDisplay}`} onClick={() => trackEvent('fab_call_click')}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M7.2 3.5 4.7 4.6a2 2 0 0 0-1.2 2.2c1 6.8 6.4 12.1 13.2 13.2a2 2 0 0 0 2.2-1.2l1.1-2.6-4.4-2.1-1.7 1.7a12.5 12.5 0 0 1-6.1-6.1l1.7-1.8z" />
-        </svg>
-      </a>
+      <a className="quick-contact-zalo" href="#lien-he" aria-label="Chọn số Zalo cửa hàng"><span>Zalo</span></a>
     </nav>
   )
 }
@@ -233,6 +229,28 @@ function Hero() {
   )
 }
 
+function DiscountTag({ price, listPrice }) {
+  if (!(listPrice > price)) return null
+  const percent = Math.round((1 - price / listPrice) * 100)
+  return <span className="tea-discount" title="Mức giảm so với giá niêm yết, làm tròn đến phần trăm">Giảm {percent}%</span>
+}
+
+function ContactLinks() {
+  return <div className="tea-contact-links">{contacts.map(({ number, label }) =>
+    <a key={number} href={'https://zalo.me/' + number}
+      target="_blank" rel="noreferrer">Zalo {label} ↗</a>
+  )}</div>
+}
+
+function ContactChoice({ group }) {
+  return (
+    <details className="contact-choice" name={group}>
+      <summary>Nhắn qua Zalo</summary>
+      <ContactLinks />
+    </details>
+  )
+}
+
 function ProductCard({ p, onAdd }) {
   const isRed = p.type === 'Hồng trà'
   const href = `#san-pham/${p.id}`
@@ -240,7 +258,7 @@ function ProductCard({ p, onAdd }) {
   return (
     <article data-reveal="" className={`card ${isRed ? 'tea-red' : 'tea-green'}`} id={`product-${p.id}`}>
       <a className="card-img" href={href} aria-label={`Xem ${p.name}`}>
-        <img src={p.image} alt={p.name} loading="lazy" />
+        <img src={p.image} alt={p.name} loading="lazy" /><DiscountTag price={price} listPrice={listPrice} />
       </a>
       <div className="card-body">
         <p className="eyebrow">{isRed ? 'Hồng Trà · Hương mật ong rừng' : 'Lục Trà · Hương lúa mới và hoa cỏ'}</p>
@@ -307,7 +325,7 @@ function ProductDetailView({ product: p, products = [], onAddToCart, preview = f
           <p className="eyebrow">{p.type}{p.harvest && " · " + p.harvest}</p>
           <h1>{p.name}</h1>
           <p className="product-intro">{p.desc}</p>
-          <div className="p-price-row product-price"><strong>{fmt(variant.price)}</strong><span>/ {variant.weight.split(' (')[0]}</span>{variant.listPrice && <del title="Giá niêm yết">{fmt(variant.listPrice)}</del>}</div>
+          <div className="p-price-row product-price"><strong>{fmt(variant.price)}</strong><span>/ {variant.weight.split(' (')[0]}</span><DiscountTag {...variant} />{variant.listPrice && <del title="Giá niêm yết">{fmt(variant.listPrice)}</del>}</div>
           <fieldset className="p-section">
             <legend>Quy cách đóng gói</legend>
             <div className="p-variants-list">
@@ -338,13 +356,7 @@ function ProductDetailView({ product: p, products = [], onAddToCart, preview = f
           {!preview && (
             <div className="p-actions">
               <button className="btn btn-primary-lg" onClick={() => onAddToCart(p.id, qty, p.name, variant)}>Thêm vào giỏ hàng</button>
-              <a
-                className="btn btn-outline"
-                href={`${zaloUrl}?text=${encodeURIComponent(`Chào Đỉnh Nương Sơn, tôi quan tâm sản phẩm ${p.name} (${variant.weight}). Hãy tư vấn cho tôi!`)}`}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => trackEvent('contact_zalo', { product: p.name })}
-              >Đặt qua Zalo</a>
+              <details className="zalo-picker"><summary className="btn btn-outline">Đặt qua Zalo</summary><ContactLinks /></details>
             </div>
           )}
           <p className="delivery-note">Đồng kiểm khi nhận hàng · Miễn phí vận chuyển cho đơn từ {fmt(SHOP.freeShipFrom)}</p>
@@ -450,33 +462,6 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
       setOrderError('Vui lòng nhập số điện thoại hợp lệ.')
       return
     }
-    if (staticPages && paymentMethod === 'bank') {
-      setLastOrderDetails({ items, shippingFee, finalTotal, info, method: 'bank' })
-      setOrderDone(true)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      return
-    }
-    if (staticPages) {
-      const message = [
-        'Đơn trà Đỉnh Nương Sơn',
-        ...items.map(item => item.name + ' · ' + item.unit + ' × ' + item.qty),
-        'Tổng dự kiến: ' + fmt(finalTotal),
-        'Hình thức: ' + ({ cod: 'Ship COD', bank: 'Chuyển khoản QR', zalo: 'Tư vấn qua Zalo' })[paymentMethod],
-        info.name.trim(), info.phone.trim(), info.address.trim(), info.note.trim(),
-      ].filter(Boolean).join('\n')
-      setOrderError('')
-      if (paymentMethod === 'zalo') {
-        try {
-          await navigator.clipboard.writeText(message)
-          window.location.assign(zaloUrl)
-        } catch {
-          setOrderError('Hãy cho phép sao chép để dán đơn vào Zalo hoặc chọn gửi qua SMS.')
-        }
-      } else {
-        window.location.assign('sms:' + SHOP.phone + '?body=' + encodeURIComponent(message))
-      }
-      return
-    }
     const orderInput = {
       lines,
       couponCode: appliedCoupon?.code,
@@ -522,7 +507,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
         </p>
       </div>
 
-      {!staticPages && <section className="cart-tracking" id="cart-tracking" aria-labelledby="cart-tracking-title">
+      {!staticPages && !orderDone && <section className="cart-tracking" id="cart-tracking" aria-labelledby="cart-tracking-title">
         <div className="cart-tracking-heading">
           <div>
             <h2 id="cart-tracking-title">Tra cứu đơn đã đặt</h2>
@@ -596,25 +581,13 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                 <p>
                   Cửa hàng sẽ liên hệ xác nhận trước khi giao. Bạn vui lòng chuẩn bị
                   số tiền <strong>{fmt(lastOrderDetails.finalTotal)}</strong> để thanh toán tiền mặt cho
-                  shipper sau khi đã đồng kiểm búp trà đúng chuẩn.
+                  nhân viên giao hàng sau khi đã đồng kiểm búp trà đúng chuẩn.
                 </p>
               </div>
             )}
 
             <div className="success-actions">
-              {!staticPages && <a className="btn btn-primary-lg" href={cartTrackingHash} onClick={() => {
-                if (window.location.hash === cartTrackingHash) document.getElementById('cart-tracking')?.scrollIntoView()
-              }}>Theo dõi đơn hàng</a>}
-              {!staticPages && <a
-                href={`https://zalo.me/${SHOP.zalo}?text=${encodeURIComponent(
-                  `Tôi vừa đặt đơn hàng tại website. Mã đơn hàng là ${lastOrderDetails.code}. Nhờ shop kiểm tra đơn giúp tôi!`
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-zalo-lg"
-              >
-                Nhắn Zalo kèm mã đơn
-              </a>}
+              <div><ContactChoice /></div>
               <button
                 className="btn btn-outline"
                 onClick={() => {
@@ -645,7 +618,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
               <div className="freeship-text">
                 {isFreeShip ? (
                   <span>
-                    Chúc mừng! Đơn hàng của bạn được <b>MIỄN PHÍ VẬN CHUYỂN TOÀN QUỐC</b>.
+                    Chúc mừng! Đơn hàng của bạn được <b>miễn phí vận chuyển toàn quốc</b>.
                   </span>
                 ) : (
                   <span>
@@ -774,7 +747,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                   <input
                     type="text"
                     autoComplete="street-address"
-                    placeholder="Số nhà, ngõ/đường, Phường/Xã, Quận/Huyện, Tỉnh/TP"
+                    placeholder="Số nhà, ngõ/đường, phường/xã, tỉnh/thành phố"
                     value={info.address}
                     onChange={(e) => setInfo({ ...info, address: e.target.value })}
                   />
@@ -835,7 +808,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                       />
                       <span>
                         <strong>Đặt hàng qua Zalo</strong>
-                        <small>Gửi đơn trực tiếp và được tư vấn 1-1 tận tình</small>
+                        <small>Sau khi xác nhận đơn, chọn một trong hai số Zalo để nhắn cửa hàng.</small>
                       </span>
                     </label>
                   </div>
@@ -848,7 +821,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                     disabled={!canPlaceOrder}
                     onClick={handleCompleteOrder}
                   >
-                    {staticPages ? 'Gửi đơn COD qua SMS' : 'Xác nhận đặt hàng Ship COD'} ({fmt(finalTotal)})
+                    Xác nhận đặt hàng COD ({fmt(finalTotal)})
                   </button>
                 )}
 
@@ -868,11 +841,10 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                     disabled={!canPlaceOrder}
                     onClick={handleCompleteOrder}
                   >
-                    {staticPages ? 'Sao chép đơn và mở Zalo' : 'Lưu đơn để liên hệ qua Zalo'} ({fmt(finalTotal)})
+                    Xác nhận đơn {fmt(finalTotal)} để chọn số Zalo
                   </button>
                 )}
 
-                {staticPages && paymentMethod !== 'bank' && <small>{paymentMethod === 'zalo' ? 'Dán đơn vào cuộc trò chuyện và bấm gửi để cửa hàng xác nhận.' : 'Bấm gửi trong ứng dụng SMS để cửa hàng nhận đơn. Nếu máy chưa có ứng dụng SMS, bạn có thể chọn Zalo.'}</small>}
                 {submitting && <p role="status">Đang lưu đơn hàng…</p>}
                 {orderError && <p className="checkout-error" role="alert">{orderError}</p>}
                 {!isValid && (
@@ -906,7 +878,7 @@ function FAQSection() {
     <section id="faq" className="section faq-pro-section">
       <div className="section-header">
         <p className="eyebrow">Giải đáp thắc mắc</p>
-        <h2>Câu Hỏi Thường Gặp</h2>
+        <h2>Câu hỏi thường gặp</h2>
         <p className="section-sub">
           Tất cả thông tin minh bạch về nguồn gốc, quy trình sao chảo thủ công, phương thức vận
           chuyển và bảo quản chè Shan Tuyết Tà Xùa.
@@ -939,17 +911,7 @@ function FAQSection() {
               phù hợp nhất với bạn.
             </p>
             <div className="faq-support-actions">
-              <a href={`tel:${SHOP.phone}`} className="btn btn-sm btn-primary-lg">
-                Gọi {SHOP.hotlineDisplay}
-              </a>
-              <a
-                href={`https://zalo.me/${SHOP.zalo}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-sm btn-zalo-lg"
-              >
-                Chat Zalo tư vấn
-              </a>
+              <ContactChoice group="faq-contact" />
             </div>
           </div>
         </div>
@@ -1006,48 +968,18 @@ function FullPageContactView({ onBackToHome }) {
           ← Quay lại trang chủ
         </button>
         <p className="eyebrow">Kết nối trà hữu</p>
-        <h1>Liên Hệ Với Đỉnh Nương Sơn</h1>
+        <h1>Liên hệ Đỉnh Nương Sơn</h1>
         <p className="contact-subtitle">
-          Quý khách có thể kết nối ngay qua Facebook, Gọi điện trực tiếp hoặc nhắn tin Zalo.
+          Chọn một kênh để được tư vấn chọn trà hoặc hỏi về đơn hàng.
         </p>
       </div>
 
       <div className="contact-page-container">
-        {/* 3 Kênh kết nối chính */}
-        <div className="contact-channels-grid mb-8">
-          {/* FB */}
-          <div className="channel-card fb-card">
-            <div className="channel-icon-wrap fb-icon"><span>f</span></div>
-            <span className="channel-badge">Facebook</span>
-            <h3>{SHOP.facebookName}</h3>
-            <p className="channel-desc">Nhắn tin Messenger để nhận tư vấn và xem video nương chè Tà Xùa.</p>
-            <a href={SHOP.facebook} target="_blank" rel="noreferrer" className="btn channel-btn fb-btn">
-              Mở trang Facebook →
-            </a>
-          </div>
+        <nav className="contact-directory" aria-label="Các kênh liên hệ">
+          <ContactChoice group="contact-directory" />
 
-          {/* SĐT */}
-          <div className="channel-card phone-card">
-            <div className="channel-icon-wrap phone-icon"><span>📞</span></div>
-            <span className="channel-badge hotline-badge">Hotline</span>
-            <h3>{SHOP.hotlineDisplay}</h3>
-            <p className="channel-desc">Gọi để hỏi về sản phẩm hoặc đặt hàng số lượng lớn.</p>
-            <a href={`tel:${SHOP.phone}`} className="btn channel-btn phone-btn">
-              Gọi điện thoại trực tiếp →
-            </a>
-          </div>
-
-          {/* ZALO */}
-          <div className="channel-card zalo-card">
-            <div className="channel-icon-wrap zalo-icon"><span>Zalo</span></div>
-            <span className="channel-badge zalo-badge">Zalo Chat</span>
-            <h3>Zalo: {SHOP.hotlineDisplay}</h3>
-            <p className="channel-desc">Tư vấn chọn vị Lục Trà hay Hồng Trà nhanh chóng và thuận tiện nhất.</p>
-            <a href={`https://zalo.me/${SHOP.zalo}`} target="_blank" rel="noreferrer" className="btn channel-btn zalo-btn">
-              Mở khung chat Zalo →
-            </a>
-          </div>
-        </div>
+          <a className="directory-facebook" href={SHOP.facebook} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true">↗</span></a>
+        </nav>
 
         {/* Form gửi yêu cầu tư vấn */}
         <div className={staticPages ? 'contact-split-section contact-direct' : 'contact-split-section'}>
@@ -1108,7 +1040,7 @@ function FullPageContactView({ onBackToHome }) {
                   <span>Nội dung cần tư vấn (Lục Trà hoặc Hồng Trà)</span>
                   <textarea
                     rows="3"
-                    placeholder="Ví dụ: Tôi muốn tư vấn Lục Trà Cổ Thụ 200g và Hồng Trà 100g..."
+                    placeholder="Ví dụ: Tôi muốn tư vấn Lục Trà 200 g và Hồng Trà 100 g…"
                     value={contactForm.message}
                     onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
                   />
@@ -1122,16 +1054,10 @@ function FullPageContactView({ onBackToHome }) {
           </div>}
 
           <div className="contact-guide-box">
-            <h3>Địa Chỉ Nương Chè & Xưởng Sao</h3>
+            <h3>Địa chỉ nương chè và xưởng sao trà</h3>
             <p className="guide-location-lead">
               <strong>{SHOP.address}</strong>
             </p>
-            <div className="guide-cta-call">
-              <span>Cần trợ giúp chỉ đường?</span>
-              <a href={`tel:${SHOP.phone}`} className="btn btn-sm">
-                Gọi: {SHOP.hotlineDisplay}
-              </a>
-            </div>
           </div>
         </div>
       </div>
@@ -1226,7 +1152,7 @@ function Home({ products, onQuickAdd }) {
           <div className="story-text" data-reveal="">
             <p className="eyebrow">Câu chuyện di sản</p>
             <h2>Từ đỉnh mây <em>Tà Xùa</em> đến chén trà</h2>
-            <p>Ở Tà Xùa, Sơn La, chè Shan Tuyết cổ thụ mọc trên các sườn núi quanh Bản Bẹ ở độ cao khoảng 1.500–2.000 m. Búp và lá non có lớp lông tơ trắng bạc, tạo nên tên gọi Shan Tuyết.</p>
+            <p>Ở Tà Xùa, chè Shan Tuyết cổ thụ mọc trên những sườn núi cao. Búp và lá non có lớp lông tơ trắng bạc, tạo nên tên gọi Shan Tuyết.</p>
             <p>Người Mông hái tay từng búp theo chuẩn một tôm, một hoặc hai lá. Cùng từ nguồn búp ấy, Lục Trà được diệt men để giữ hương tươi, còn Hồng Trà được ủ oxy hóa để tạo sắc đỏ hổ phách và hương mật ong rừng.</p>
             <a className="hero-link" href="#van-hoa-tra">Đọc về vùng chè</a>
           </div>
@@ -1262,8 +1188,7 @@ function Footer({ products }) {
           </div>
           <div>
             <h2>Liên hệ</h2>
-            <a href={`tel:${SHOP.phone}`}>{SHOP.hotlineDisplay}</a>
-            <a href={zaloUrl} target="_blank" rel="noreferrer" onClick={() => trackEvent('fab_zalo_click')}>Nhắn qua Zalo</a>
+            <ContactChoice group="footer-contact" />
             <a href={SHOP.facebook} target="_blank" rel="noreferrer">Facebook</a>
             <a href="#lien-he">Địa chỉ & tư vấn</a>
           </div>
@@ -1282,13 +1207,12 @@ export default function App() {
   const { toasts, push: pushToast } = useToast()
   const [hash, setHash] = useState(() => window.location.hash)
   const [catalog, setCatalog] = useState(staticPages ? { products: PRODUCTS, error: '' } : null)
-  const previewId = staticPages ? null : new URLSearchParams(window.location.search).get('preview')
   const loadingCatalog = !catalog
   const products = catalog?.products || PRODUCTS
   const count = products.reduce((sum, item) => sum + item.variants.reduce(
     (quantity, variant) => quantity + (cart[cartLineId(item.id, variant)] || 0), 0
   ), 0)
-  const product = previewId ? catalog?.products?.[0] : products.find(({ id }) => hash === '#san-pham/' + id)
+  const product = products.find(({ id }) => hash === '#san-pham/' + id)
   const productId = product?.id
   const unavailableProduct = !loadingCatalog && !product && hash.startsWith('#san-pham/')
   const trackingPath = hash === cartTrackingHash || /^#theo-doi-don(?:\/DNS-[0-9A-F]{12})?$/i.test(hash)
@@ -1304,27 +1228,25 @@ export default function App() {
       request?.abort()
       const controller = new AbortController()
       request = controller
-      let endpoint = '/products'
-      if (previewId) endpoint = '/admin/products/' + encodeURIComponent(previewId)
-      shopRequest(endpoint, { signal: controller.signal }).then((result) => {
-        if (active) setCatalog({ products: previewId ? [result] : result, error: '' })
-      }).catch((error) => {
+      shopRequest('/products', { signal: controller.signal }).then((result) => {
+        if (active) setCatalog({ products: result, error: '' })
+      }).catch(() => {
         if (active && !controller.signal.aborted) {
           setCatalog((previous) => ({
-            products: previewId ? [] : (previous?.products || PRODUCTS),
-            error: previewId ? error.message : 'Chưa kết nối được danh mục trực tuyến. Vui lòng tải lại trước khi đặt hàng.',
+            products: (previous?.products || PRODUCTS),
+            error: 'Chưa kết nối được danh mục trực tuyến. Vui lòng tải lại trước khi đặt hàng.',
           }))
         }
       })
     }
     load()
-    if (!previewId) window.addEventListener('focus', load)
+    window.addEventListener('focus', load)
     return () => {
       active = false
       request?.abort()
       window.removeEventListener('focus', load)
     }
-  }, [previewId])
+  }, [])
 
 
   useEffect(() => {
@@ -1375,20 +1297,11 @@ export default function App() {
     trackEvent('add_to_cart', { id, name, variant: variant.weight, qty })
   }
 
-  if (previewId) {
-    return (
-      <>
-        <div className="draft-preview-bar">Xem trước bản nháp <a href="/admin">Về trang quản trị</a></div>
-        {product ? <ProductDetailView key={product.id} product={product} preview /> :
-          <main className="section" role={catalog?.error ? 'alert' : 'status'}>{catalog?.error || 'Đang tải bản nháp…'}</main>}
-      </>
-    )
-  }
 
   return (
     <div className="storefront">
       <Header count={count} hash={hash} />
-      <div className="storefront-content">
+      <div className="storefront-content" key={product?.id || (isCart ? "cart" : isContact ? "contact" : "home")}>
         {catalog?.error && <p className="shell store-notice" role="status">{catalog.error}</p>}
         {loadingCatalog ? <main className="section" role="status">Đang tải bộ sưu tập…</main> :
           product ? <ProductDetailView key={product.id} product={product} products={products} onAddToCart={handleDetailAdd} /> :

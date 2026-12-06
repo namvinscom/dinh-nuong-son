@@ -6,8 +6,8 @@ export const SHOP = {
   zalo: '0961805129',
   phone: '0961805129',
   hotlineDisplay: '0961.805.129',
-  facebook: 'https://www.facebook.com/dinhnuongson.taxua',
-  facebookDisplay: 'fb.com/dinhnuongson.taxua',
+  facebook: 'https://www.facebook.com/profile.php?id=61581054942131',
+  facebookDisplay: 'Facebook Đỉnh Nương Sơn',
   facebookName: 'Chè Shan Tuyết Đỉnh Nương Sơn - Tà Xùa',
   address: 'Tà Xùa',
   workingHours: '7:30 - 21:30 (Tất cả các ngày trong tuần)',
@@ -38,7 +38,7 @@ export const TEA_COMPARISON = {
       aroma: 'Lúa mới, hoa cỏ và thoảng hương lan rừng.',
       process: 'Làm héo nhẹ, diệt men bằng nhiệt, vò và sấy khô. Trà gần như không oxy hóa.',
       target: 'Người thích trà xanh mộc, vị chát thanh và hậu ngọt.',
-      image: './images/product-luc-tra.jpg',
+      image: './images/tui-luc.jpg',
       id: 'luc-tra-co-thu',
     },
     {
@@ -51,7 +51,7 @@ export const TEA_COMPARISON = {
       aroma: 'Mật ong rừng, đường nâu, trái cây chín và mạch nha.',
       process: 'Làm héo kỹ, vò, ủ oxy hóa khoảng 80–100% trong điều kiện kiểm soát, rồi sấy khô.',
       target: 'Người mới uống trà hoặc thích vị ngọt êm, ít chát.',
-      image: './images/product-hong-tra.jpg',
+      image: './images/tui-hong.jpg',
       id: 'hong-tra-shan-tuyet',
     },
   ],
@@ -65,7 +65,8 @@ export const PRODUCTS = [
     type: 'Lục trà',
     price: 95000,
     unit: '100g',
-    image: './images/product-luc-tra.jpg',
+    image: './images/tui-luc.jpg',
+    gallery: [{ src: './images/tui-luc.jpg', alt: 'Mặt trước túi trà có tem tên sản phẩm' }, { src: './images/tui-sau.jpg', alt: 'Mặt sau túi trà với tem hướng dẫn pha và bảo quản' }],
     desc: 'Trà xanh Shan Tuyết cổ thụ Tà Xùa, hương lúa mới và hoa cỏ, vị chát thanh với hậu ngọt sâu.',
     descLong: `Lục Trà được làm từ búp chè Shan Tuyết cổ thụ Tà Xùa. Sau khi hái, búp được làm héo nhẹ, diệt men bằng nhiệt, vò tạo hình rồi sấy khô. Trà gần như không oxy hóa, nhờ vậy giữ được sắc xanh và hương tươi của lá.
 
@@ -97,7 +98,8 @@ Trà thoảng hương lúa mới, hoa cỏ và lan rừng. Ngụm đầu chát n
     type: 'Hồng trà',
     price: 110000,
     unit: '100g',
-    image: './images/product-hong-tra.jpg',
+    image: './images/tui-hong.jpg',
+    gallery: [{ src: './images/tui-hong.jpg', alt: 'Mặt trước túi trà có tem tên sản phẩm' }, { src: './images/tui-sau.jpg', alt: 'Mặt sau túi trà với tem hướng dẫn pha và bảo quản' }],
     desc: 'Trà đen Shan Tuyết cổ thụ Tà Xùa, sắc đỏ hổ phách, hương mật ong rừng và quả chín, vị ngọt êm, ít chát.',
     descLong: `Hồng Trà dùng cùng nguồn búp chè Shan Tuyết cổ thụ Tà Xùa. Búp được làm héo kỹ, vò rồi ủ trong điều kiện nhiệt độ và độ ẩm kiểm soát để oxy hóa khoảng 80–100%, sau đó sấy khô.
 
@@ -130,38 +132,38 @@ Nếu ủ lạnh, dùng khoảng 10 g trà cho 1 lít nước lọc nguội và 
 // ====== CÂU HỎI THƯỜNG GẶP (CHUYÊN NGHIỆP PHÂN DANH MỤC) ======
 export const FAQS = [
   {
-    category: 'Về Chất Lượng & Hương Vị Trà',
+    category: 'Chất lượng và hương vị trà',
     q: 'Lục Trà và Hồng Trà Shan Tuyết Đỉnh Nương Sơn khác nhau như thế nào?',
     a: 'Lục Trà được diệt men để hạn chế oxy hóa, cho nước vàng trong, hương lúa mới và vị chát thanh, hậu ngọt sâu. Hồng Trà được ủ oxy hóa khoảng 80–100%, cho nước đỏ hổ phách, hương mật ong rừng và quả chín, vị êm ngọt và ít chát.',
   },
   {
-    category: 'Về Chất Lượng & Hương Vị Trà',
+    category: 'Chất lượng và hương vị trà',
     q: 'Cây chè Shan Tuyết cổ thụ Tà Xùa có gì đặc biệt so với chè đồng bằng?',
     a: 'Chè Shan Tuyết mọc ở vùng núi Tà Xùa, Sơn La, ở độ cao khoảng 1.500–2.000 m. Vùng chè có những cây thân gỗ từ 100 đến hơn 300 năm tuổi. “Shan” chỉ chè núi cao, còn “Tuyết” gợi lớp lông tơ trắng bạc phủ trên búp và mặt dưới lá non.',
   },
   {
-    category: 'Giao Hàng & Đổi Trả',
-    q: 'Shop có hỗ trợ giao hàng Ship COD đồng kiểm không?',
-    a: 'Có, 100% các đơn hàng của Đỉnh Nương Sơn đều được gửi Ship COD toàn quốc. Quý khách hoàn toàn được quyền MỞ GÓI HÀNG ĐỒNG KIỂM TRA chất lượng búp trà trước khi thanh toán tiền mặt cho nhân viên giao hàng. Nếu sản phẩm không đúng như cam kết, quý khách có quyền từ chối nhận hàng mà không phải chịu bất kỳ khoản phí nào.',
+    category: 'Giao hàng và đổi trả',
+    q: 'Tôi có thể kiểm tra hàng trước khi thanh toán không?',
+    a: 'Có. Khi chọn thanh toán lúc nhận hàng (COD), quý khách có thể mở gói và kiểm tra chất lượng trà cùng nhân viên giao hàng trước khi thanh toán. Nếu sản phẩm không đúng như cam kết, quý khách có quyền từ chối nhận hàng mà không phải chịu bất kỳ khoản phí nào.',
   },
   {
-    category: 'Giao Hàng & Đổi Trả',
+    category: 'Giao hàng và đổi trả',
     q: 'Đơn hàng bao nhiêu thì được miễn phí vận chuyển toàn quốc?',
-    a: 'Tất cả các đơn hàng từ 500.000₫ trở lên đều được MIỄN PHÍ VẬN CHUYỂN TOÀN QUỐC. Đối với các đơn hàng dưới 500.000₫, phí vận chuyển được áp dụng đồng giá ưu đãi là 30.000₫ trên cả nước. Thời gian giao hàng: Hà Nội và miền Bắc từ 1 - 2 ngày; TP.HCM và miền Trung, miền Nam từ 2 - 3 ngày.',
+    a: 'Tất cả các đơn hàng từ 500.000₫ trở lên đều được miễn phí vận chuyển toàn quốc. Đối với các đơn hàng dưới 500.000₫, phí vận chuyển được áp dụng đồng giá ưu đãi là 30.000₫ trên cả nước. Thời gian giao hàng: Hà Nội và miền Bắc từ 1–2 ngày; TP. Hồ Chí Minh và miền Trung, miền Nam từ 2–3 ngày.',
   },
   {
-    category: 'Thanh Toán & Đặt Hàng',
-    q: 'Shop hỗ trợ những hình thức thanh toán và đặt hàng nào?',
-    a: 'Đỉnh Nương Sơn hỗ trợ 3 hình thức tiện lợi: 1. Thanh toán tiền mặt khi nhận hàng (Ship COD đồng kiểm); 2. Thanh toán chuyển khoản ngân hàng qua mã QR hiển thị sau khi xác nhận; 3. Đặt hàng và tư vấn trực tiếp 1-1 qua Zalo số 0961.805.129.',
+    category: 'Thanh toán và đặt hàng',
+    q: 'Cửa hàng hỗ trợ những hình thức thanh toán và đặt hàng nào?',
+    a: 'Đỉnh Nương Sơn hỗ trợ 3 hình thức tiện lợi: 1. Thanh toán tiền mặt khi nhận hàng (COD, đồng kiểm khi nhận hàng); 2. Thanh toán chuyển khoản ngân hàng qua mã QR hiển thị sau khi xác nhận; 3. Đặt hàng và tư vấn trực tiếp 1-1 qua Zalo số 0961.805.129 hoặc 0981.04.6682.',
     aPages: 'Giỏ hàng hỗ trợ COD, chuyển khoản và đặt qua Zalo. Khi chọn chuyển khoản và xác nhận, bạn sẽ thấy mã QR cùng số tiền cần chuyển.',
   },
   {
-    category: 'Thưởng Thức & Bảo Quản',
+    category: 'Thưởng thức và bảo quản',
     q: 'Cách pha và bảo quản chè Shan Tuyết để giữ trọn vị ngon?',
     a: 'Lục Trà dùng 5–8 g cho 150–200 ml nước ở 85–90°C. Tráng trà 3–5 giây rồi hãm nước đầu 20–30 giây. Hồng Trà dùng 4–5 g cho 150 ml nước ở 90–95°C, hãm nước đầu 15–25 giây. Bảo quản cả hai trong túi chắn sáng hoặc hũ kín ở nơi khô mát, tránh nắng và các vật có mùi mạnh. Hồng Trà thường giữ hương lâu hơn Lục Trà khi bảo quản đúng cách.',
   },
   {
-    category: 'Thưởng Thức & Bảo Quản',
+    category: 'Thưởng thức và bảo quản',
     q: 'Làm sao nhận biết trà Shan Tuyết khi pha?',
     a: 'Trà thường có hương tự nhiên dịu, nước trong, búp và lá sau khi pha nở đều. Lục Trà có bã xanh vàng, còn bã Hồng Trà có màu đồng đỏ.',
   },
