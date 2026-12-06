@@ -8,6 +8,7 @@ import {
   fmt,
 } from './data'
 import { cartLineId, normalizeCouponCode, normalizeOrderPhone, productGallery, SHIPPING_FEE } from './shop'
+import { submitPagesOrder } from './pagesCheckout'
 import { shopRequest } from './shopApi'
 import OrderTracking from './OrderTracking.jsx'
 
@@ -476,9 +477,14 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
     setSubmitting(true)
     setOrderError('')
     try {
-      const order = await shopRequest('/orders', {
-        method: 'POST', data: { ...orderInput, requestId: attempt.current.requestId },
-      })
+      const data = { ...orderInput, requestId: attempt.current.requestId }
+      let order
+      if (staticPages) {
+        const result = await submitPagesOrder(data)
+        order = { ...orderInput, ...result, items, shippingFee, finalTotal }
+      } else {
+        order = await shopRequest('/orders', { method: 'POST', data })
+      }
       setLastOrderDetails(order)
       setOrderDone(true)
       onClear()
@@ -719,7 +725,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                 </div>
               </div>
 
-              {staticPages ? <section className="checkout-form"><p>Chọn một số Zalo để gửi đơn cho cửa hàng.</p><ContactLinks /></section> : <div className="checkout-form">
+              <div className="checkout-form">
                 <label>
                   <span>Họ và tên người nhận *</span>
                   <input
@@ -846,13 +852,13 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                 )}
 
                 {submitting && <p role="status">Đang lưu đơn hàng…</p>}
-                {orderError && <p className="checkout-error" role="alert">{orderError}</p>}
+                {orderError && <div className="checkout-error" role="alert"><p>{orderError}</p>{staticPages && <ContactChoice />}</div>}
                 {!isValid && (
                   <small className="form-warn">
                     * Vui lòng điền đủ Họ tên, Số điện thoại và Địa chỉ để hoàn tất đặt hàng.
                   </small>
                 )}
-              </div>}
+              </div>
             </div>
           </div>
         </div>
