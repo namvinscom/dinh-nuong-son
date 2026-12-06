@@ -719,7 +719,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                 </div>
               </div>
 
-              <div className="checkout-form">
+              {staticPages ? <section className="checkout-form"><p>Chọn một số Zalo để gửi đơn cho cửa hàng.</p><ContactLinks /></section> : <div className="checkout-form">
                 <label>
                   <span>Họ và tên người nhận *</span>
                   <input
@@ -852,7 +852,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                     * Vui lòng điền đủ Họ tên, Số điện thoại và Địa chỉ để hoàn tất đặt hàng.
                   </small>
                 )}
-              </div>
+              </div>}
             </div>
           </div>
         </div>
