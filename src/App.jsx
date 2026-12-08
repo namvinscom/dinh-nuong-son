@@ -826,7 +826,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
 
 function FAQSection() {
   const [activeCategory, setActiveCategory] = useState('Tất cả')
-  const [openIdx, setOpenIdx] = useState(0)
+  const [openIdx, setOpenIdx] = useState(null)
 
   const categories = useMemo(() => {
     return ['Tất cả', ...new Set(FAQS.map((f) => f.category))]
@@ -859,7 +859,7 @@ function FAQSection() {
                 className={`faq-pill-btn ${activeCategory === cat ? 'active' : ''}`}
                 onClick={() => {
                   setActiveCategory(cat)
-                  setOpenIdx(0)
+                  setOpenIdx(null)
                 }}
               >
                 {cat}
