@@ -82,8 +82,8 @@ const useToast = () => {
 
 const currentYear = new Date().getFullYear()
 const contacts = [
-  { number: SHOP.phone, label: SHOP.hotlineDisplay },
-  { number: '0981046682', label: '0981.04.6682' },
+  { number: SHOP.phone, label: SHOP.hotlineDisplay, name: "Nguyễn Hải Nam" },
+  { number: '0981046682', label: '0981.04.6682', name: 'Mạnh Hùng' },
 ]
 const cartTrackingHash = '#gio-hang/tra-cuu'
 const navigation = [
@@ -237,10 +237,18 @@ function DiscountTag({ price, listPrice }) {
 }
 
 function ContactLinks() {
-  return <div className="tea-contact-links">{contacts.map(({ number, label }) =>
-    <a key={number} href={'https://zalo.me/' + number}
-      target="_blank" rel="noreferrer">Zalo {label} ↗</a>
-  )}</div>
+  return <div className="tea-contact-links zalo-cards">
+    <p>Quét mã bằng Zalo để mở danh thiếp.</p>
+    {contacts.map(({ number, label, name }) => {
+      const image = import.meta.env.BASE_URL + 'images/zalo-' + number + '.png'
+      return <figure key={number}>
+        <a href={image} target="_blank" rel="noreferrer" aria-label={'Phóng to mã QR của ' + name}>
+          <img src={image} alt={'Danh thiếp Zalo ' + name} loading="lazy" width="984" height="1200" />
+        </a>
+        <figcaption><strong>{name}</strong><br /><a href={'https://zalo.me/' + number} target="_blank" rel="noreferrer">{label} ↗</a></figcaption>
+      </figure>
+    })}
+  </div>
 }
 
 function ContactChoice({ group }) {
