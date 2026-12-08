@@ -939,14 +939,13 @@ function FullPageContactView({ onBackToHome }) {
 
       <div className="contact-page-container">
         <nav className="contact-directory" aria-label="Các kênh liên hệ">
-          <ContactNumbers />
+          <div className="directory-phone"><strong>SĐT/Zalo</strong> <ContactNumbers /></div>
 
           <a className="directory-facebook" href={SHOP.facebook} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true">↗</span></a>
         </nav>
 
         {/* Form gửi yêu cầu tư vấn */}
-        <div className={staticPages ? 'contact-split-section contact-direct' : 'contact-split-section'}>
-          {!staticPages && <div className="contact-form-box">
+        {!staticPages && <div className="contact-form-box">
             <h3>Đăng ký nhận cuộc gọi tư vấn miễn phí</h3>
             <p>
               Nếu bạn muốn nhân viên Đỉnh Nương Sơn chủ động gọi lại tư vấn chi tiết về Lục Trà hay
@@ -1014,14 +1013,6 @@ function FullPageContactView({ onBackToHome }) {
               </form>
             )}
           </div>}
-
-          <div className="contact-guide-box">
-            <h3>Địa chỉ nương chè và xưởng sao trà</h3>
-            <p className="guide-location-lead">
-              <strong>{SHOP.address}</strong>
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   )
@@ -1152,7 +1143,7 @@ function Footer({ products }) {
             <h2>Liên hệ</h2>
             <ContactNumbers />
             <a href={SHOP.facebook} target="_blank" rel="noreferrer">Facebook</a>
-            <a href="#lien-he">Địa chỉ & tư vấn</a>
+            <a href="#lien-he">Liên hệ và tư vấn</a>
           </div>
         </div>
         <div className="footer-bottom">

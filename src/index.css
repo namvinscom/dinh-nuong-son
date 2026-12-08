@@ -816,4 +816,4 @@ footer .contact-choice summary, .faq-support-actions .contact-choice summary, .s
 @media(max-width:700px){ .contact-directory { grid-template-columns:1fr } }
 
 .contact-numbers { display:inline-block; font-variant-numeric:tabular-nums; line-height:1.6; }
-.contact-directory .contact-numbers { padding:1.25rem; }
+.contact-directory .directory-phone { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .75rem; padding:1.25rem; }
