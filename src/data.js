@@ -3,7 +3,7 @@ export const SHOP = {
   name: 'Đỉnh Nương Sơn',
   shortName: 'Đỉnh Nương Sơn',
   logo: './images/logo-xanh-tinh-te.png',
-  secondHotlineDisplay: '0981.04.6682',
+  secondHotlineDisplay: '0981.046.682',
   phone: '0961805129',
   hotlineDisplay: '0961.805.129',
   facebook: 'https://www.facebook.com/profile.php?id=61581054942131',
