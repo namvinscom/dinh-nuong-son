@@ -81,10 +81,6 @@ const useToast = () => {
 }
 
 const currentYear = new Date().getFullYear()
-const contacts = [
-  { number: SHOP.phone, label: SHOP.hotlineDisplay, name: "Nguyễn Hải Nam" },
-  { number: '0981046682', label: '0981.04.6682', name: 'Mạnh Hùng' },
-]
 const cartTrackingHash = '#gio-hang/tra-cuu'
 const navigation = [
   ['#san-pham', 'Bộ sưu tập'],
@@ -109,7 +105,7 @@ const promoMessages = [
   `Miễn phí vận chuyển toàn quốc cho đơn từ ${fmt(SHOP.freeShipFrom)}`,
   'Trà Shan Tuyết cổ thụ Tà Xùa',
   'COD đồng kiểm khi nhận hàng',
-  'Tư vấn chọn trà qua Zalo',
+  SHOP.hotlineDisplay + " · " + SHOP.secondHotlineDisplay,
 ]
 
 function PromoBar() {
@@ -204,7 +200,6 @@ function QuickContact() {
           <path fill="currentColor" d="M14 22v-9h3l.5-3.5H14V7.3c0-1 .3-1.7 1.8-1.7h1.9V2.4a24 24 0 0 0-2.8-.2c-2.8 0-4.7 1.7-4.7 4.8v2.5H7V13h3.2v9z" />
         </svg>
       </a>
-      <a className="quick-contact-zalo" href="#lien-he" aria-label="Chọn số Zalo cửa hàng"><span>Zalo</span></a>
     </nav>
   )
 }
@@ -236,28 +231,8 @@ function DiscountTag({ price, listPrice }) {
   return <span className="tea-discount" title="Mức giảm so với giá niêm yết, làm tròn đến phần trăm">Giảm {percent}%</span>
 }
 
-function ContactLinks() {
-  return <div className="tea-contact-links zalo-cards">
-    <p>Quét mã bằng Zalo để mở danh thiếp.</p>
-    {contacts.map(({ number, label, name }) => {
-      const image = import.meta.env.BASE_URL + 'images/zalo-' + number + '.png'
-      return <figure key={number}>
-        <a href={image} target="_blank" rel="noreferrer" aria-label={'Phóng to mã QR của ' + name}>
-          <img src={image} alt={'Danh thiếp Zalo ' + name} loading="lazy" width="984" height="1200" />
-        </a>
-        <figcaption><strong>{name}</strong><br /><a href={'https://zalo.me/' + number} target="_blank" rel="noreferrer">{label} ↗</a></figcaption>
-      </figure>
-    })}
-  </div>
-}
-
-function ContactChoice({ group }) {
-  return (
-    <details className="contact-choice" name={group}>
-      <summary>Nhắn qua Zalo</summary>
-      <ContactLinks />
-    </details>
-  )
+function ContactNumbers() {
+  return <span className="contact-numbers">{SHOP.hotlineDisplay} · {SHOP.secondHotlineDisplay}</span>
 }
 
 function ProductCard({ p, onAdd }) {
@@ -365,7 +340,6 @@ function ProductDetailView({ product: p, products = [], onAddToCart, preview = f
           {!preview && (
             <div className="p-actions">
               <button className="btn btn-primary-lg" onClick={() => onAddToCart(p.id, qty, p.name, variant)}>Thêm vào giỏ hàng</button>
-              <details className="zalo-picker"><summary className="btn btn-outline">Đặt qua Zalo</summary><ContactLinks /></details>
             </div>
           )}
           <p className="delivery-note">Đồng kiểm khi nhận hàng · Miễn phí vận chuyển cho đơn từ {fmt(SHOP.freeShipFrom)}</p>
@@ -601,7 +575,7 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
             )}
 
             <div className="success-actions">
-              <div><ContactChoice /></div>
+              <div><ContactNumbers /></div>
               <button
                 className="btn btn-outline"
                 onClick={() => {
@@ -810,21 +784,6 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                         <small>Xác nhận để xem mã QR và số tiền cần chuyển</small>
                       </span>
                     </label>
-
-                    {/* 3. Đặt hàng qua Zalo */}
-                    <label className={`payment-option-card ${paymentMethod === 'zalo' ? 'active' : ''}`}>
-                      <input
-                        type="radio"
-                        name="payment"
-                        id="pay-zalo"
-                        checked={paymentMethod === 'zalo'}
-                        onChange={() => setPaymentMethod('zalo')}
-                      />
-                      <span>
-                        <strong>Đặt hàng qua Zalo</strong>
-                        <small>Sau khi xác nhận đơn, chọn một trong hai số Zalo để nhắn cửa hàng.</small>
-                      </span>
-                    </label>
                   </div>
                 </fieldset>
 
@@ -849,18 +808,8 @@ function FullPageCartView({ cart, products, onUpdateQty, onClear, onBackToShop, 
                   </button>
                 )}
 
-                {paymentMethod === 'zalo' && (
-                  <button
-                    className="btn btn-zalo-lg w-full"
-                    disabled={!canPlaceOrder}
-                    onClick={handleCompleteOrder}
-                  >
-                    Xác nhận đơn {fmt(finalTotal)} để chọn số Zalo
-                  </button>
-                )}
-
                 {submitting && <p role="status">Đang lưu đơn hàng…</p>}
-                {orderError && <div className="checkout-error" role="alert"><p>{orderError}</p>{staticPages && <ContactChoice />}</div>}
+                {orderError && <div className="checkout-error" role="alert"><p>{orderError}</p>{staticPages && <ContactNumbers />}</div>}
                 {!isValid && (
                   <small className="form-warn">
                     * Vui lòng điền đủ Họ tên, Số điện thoại và Địa chỉ để hoàn tất đặt hàng.
@@ -925,7 +874,7 @@ function FAQSection() {
               phù hợp nhất với bạn.
             </p>
             <div className="faq-support-actions">
-              <ContactChoice group="faq-contact" />
+              <ContactNumbers />
             </div>
           </div>
         </div>
@@ -962,7 +911,7 @@ function FAQSection() {
 }
 
 function FullPageContactView({ onBackToHome }) {
-  const [contactForm, setContactForm] = useState({ name: '', phone: '', channel: 'zalo', message: '' })
+  const [contactForm, setContactForm] = useState({ name: '', phone: '', channel: 'phone', message: '' })
   const [submitted, setSubmitted] = useState(false)
 
   const handleSubmit = (e) => {
@@ -990,7 +939,7 @@ function FullPageContactView({ onBackToHome }) {
 
       <div className="contact-page-container">
         <nav className="contact-directory" aria-label="Các kênh liên hệ">
-          <ContactChoice group="contact-directory" />
+          <ContactNumbers />
 
           <a className="directory-facebook" href={SHOP.facebook} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true">↗</span></a>
         </nav>
@@ -1045,7 +994,6 @@ function FullPageContactView({ onBackToHome }) {
                     className="c-select"
                   >
                     <option value="phone">Gọi điện thoại trực tiếp</option>
-                    <option value="zalo">Nhắn tin qua Zalo</option>
                     <option value="facebook">Nhắn tin qua Facebook</option>
                   </select>
                 </label>
@@ -1202,7 +1150,7 @@ function Footer({ products }) {
           </div>
           <div>
             <h2>Liên hệ</h2>
-            <ContactChoice group="footer-contact" />
+            <ContactNumbers />
             <a href={SHOP.facebook} target="_blank" rel="noreferrer">Facebook</a>
             <a href="#lien-he">Địa chỉ & tư vấn</a>
           </div>

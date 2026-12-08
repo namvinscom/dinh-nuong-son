@@ -15,7 +15,7 @@ export async function submitPagesOrder(data) {
   }
   if (result?.error) throw new Error(result.error)
   if (!/^W[0-9]+$/.test(result?.code)) {
-    throw new Error('Chưa nhận được xác nhận từ cửa hàng. Bạn có thể gửi lại hoặc liên hệ qua Zalo.')
+    throw new Error('Chưa nhận được xác nhận từ cửa hàng. Bạn có thể gửi lại hoặc liên hệ qua số điện thoại bên dưới.')
   }
   return { code: result.code }
 }

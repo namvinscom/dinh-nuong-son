@@ -3,7 +3,7 @@ export const SHOP = {
   name: 'Đỉnh Nương Sơn',
   shortName: 'Đỉnh Nương Sơn',
   logo: './images/logo-xanh-tinh-te.png',
-  zalo: '0961805129',
+  secondHotlineDisplay: '0981.04.6682',
   phone: '0961805129',
   hotlineDisplay: '0961.805.129',
   facebook: 'https://www.facebook.com/profile.php?id=61581054942131',
@@ -154,8 +154,7 @@ export const FAQS = [
   {
     category: 'Thanh toán và đặt hàng',
     q: 'Cửa hàng hỗ trợ những hình thức thanh toán và đặt hàng nào?',
-    a: 'Đỉnh Nương Sơn hỗ trợ 3 hình thức tiện lợi: 1. Thanh toán tiền mặt khi nhận hàng (COD, đồng kiểm khi nhận hàng); 2. Thanh toán chuyển khoản ngân hàng qua mã QR hiển thị sau khi xác nhận; 3. Đặt hàng và tư vấn trực tiếp 1-1 qua Zalo số 0961.805.129 hoặc 0981.04.6682.',
-    aPages: 'Giỏ hàng hỗ trợ COD, chuyển khoản và đặt qua Zalo. Khi chọn chuyển khoản và xác nhận, bạn sẽ thấy mã QR cùng số tiền cần chuyển.',
+    a: 'Bạn có thể thanh toán khi nhận hàng (COD) hoặc chuyển khoản qua mã VietQR sau khi xác nhận đơn.',
   },
   {
     category: 'Thưởng thức và bảo quản',

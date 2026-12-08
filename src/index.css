@@ -815,9 +815,5 @@ img.product-main-img[src*="/tui-"], .card-img img[src*="/tui-"] { object-fit: co
 footer .contact-choice summary, .faq-support-actions .contact-choice summary, .success-actions .contact-choice summary { padding:.65rem 0 }
 @media(max-width:700px){ .contact-directory { grid-template-columns:1fr } }
 
-.storefront .zalo-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:1rem; }
-.zalo-cards > p { grid-column:1/-1; margin:0; }
-.zalo-cards figure { margin:0; min-width:0; }
-.zalo-cards figure > a { display:block; padding:0; }
-.zalo-cards img { display:block; width:100%; max-width:280px; height:auto; border-radius:8px; }
-.zalo-cards figcaption { margin-top:.4rem; }
+.contact-numbers { display:inline-block; font-variant-numeric:tabular-nums; line-height:1.6; }
+.contact-directory .contact-numbers { padding:1.25rem; }

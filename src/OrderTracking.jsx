@@ -87,7 +87,7 @@ export default function OrderTracking() {
         {orders?.length === 0 && <p className="cart-tracking-empty">Chưa tìm thấy đơn hàng. Bạn thử kiểm tra lại số đã dùng khi đặt.</p>}
       </div>
 
-      <p className="cart-tracking-help">Cần xem chi tiết đơn? <a href={`https://zalo.me/${SHOP.zalo}`} target="_blank" rel="noreferrer">Nhắn Zalo cửa hàng</a>.</p>
+      <p className="cart-tracking-help">Cần xem chi tiết đơn? {SHOP.hotlineDisplay} · {SHOP.secondHotlineDisplay}.</p>
     </div>
   )
 }
